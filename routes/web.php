@@ -1,37 +1,47 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\KRSController;
-use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DosenController;
-use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\JurusanController;
 use App\Http\Controllers\KelasController;
+use App\Http\Controllers\KRSController;
+use App\Http\Controllers\KRSDetailController;
+use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\MataKuliahController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('dashboard');
-})->name('dashboard');
-
-Route::middleware('auth')->group(function(){
-    Route::resource('/mahasiswa', MahasiswaController::class);
-    Route::resource('/dosen', DosenController::class);
-    Route::resource('/matakuliah', MataKuliahController::class);
-    Route::resource('/jurusan', JurusanController::class);
-    Route::resource('/kelas', KelasController::class);
-    Route::resource('/krs', KRSController::class);
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'loginView'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.authenticate');
+    Route::get('/register', [AuthController::class, 'registerView'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 });
 
-Route::get('/register', [AuthController::class, 'registerView']);
-Route::post('/register', [AuthController::class, 'register'])->name('register');
+Route::middleware('auth')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
 
-Route::get('/login', [AuthController::class, 'loginView']);
-Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::middleware(['auth', 'role:dosen'])->group(function () {
+    Route::resource('mahasiswa', MahasiswaController::class)->except('show');
+    Route::resource('dosen', DosenController::class)->except('show');
+    Route::resource('matakuliah', MataKuliahController::class)->except('show');
+    Route::resource('jurusan', JurusanController::class)->except('show');
+    Route::resource('kelas', KelasController::class)
+        ->parameters(['kelas' => 'kelas'])
+        ->only(['index', 'create', 'store', 'destroy']);
 
-// Route::get      => Get Data     => R => select
-// SELECT ALL   /   SELECT SPESIFIK
-// Route::post     => Save Data    => C => insert into  /   create
-// Route::put      => Update Data  => U => update  /   alter
-// Route::delete   => Delete Data  => D => delete  /   drop
+    Route::get('/krs', [KRSController::class, 'index'])->name('krs.index');
+    Route::get('/krs/create', [KRSController::class, 'create'])->name('krs.create');
+    Route::post('/krs', [KRSController::class, 'store'])->name('krs.store');
+    Route::get('/krs/{krs}', [KRSController::class, 'show'])->name('krs.show');
+    Route::delete('/krs/{krs}', [KRSController::class, 'destroy'])->name('krs.destroy');
+    Route::patch('/krs/{krs}/detail/{detail}', [KRSDetailController::class, 'update'])
+        ->name('krs.detail.update');
+});
 
-// Create, Read, Update, Delete
+Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
+    Route::get('/krs-saya', [KRSController::class, 'index'])->name('krs.mine');
+    Route::get('/krs-saya/{krs}', [KRSController::class, 'show'])->name('krs.mine.show');
+});

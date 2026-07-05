@@ -13,14 +13,21 @@ class KRS extends Model
         'tahun_ajaran',
         'semester',
         'status',
-        'total_sks'
+        'total_sks',
     ];
 
-    public function mahasiswa() {
-        return $this->hasOne(Mahasiswa::class, 'id', 'kode_mahasiswa');
+    public function mahasiswa()
+    {
+        return $this->belongsTo(Mahasiswa::class, 'kode_mahasiswa');
     }
 
-    public function detail() {
+    public function details()
+    {
         return $this->hasMany(KRSDetail::class, 'krs_id', 'id');
+    }
+
+    public function detail()
+    {
+        return $this->details();
     }
 }

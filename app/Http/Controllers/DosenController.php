@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dosen;
+use App\Models\Jurusan;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class DosenController extends Controller
 {
@@ -13,7 +15,7 @@ class DosenController extends Controller
     public function index()
     {
         return view('dosen.index', [
-            'dosen' => Dosen::all()
+            'dosen' => Dosen::with('jurusan')->latest()->get(),
         ]);
     }
 
@@ -22,7 +24,9 @@ class DosenController extends Controller
      */
     public function create()
     {
-        return view('dosen.create', []);
+        return view('dosen.create', [
+            'jurusan' => Jurusan::orderBy('Nama_Jurusan')->get(),
+        ]);
     }
 
     /**
@@ -30,50 +34,57 @@ class DosenController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $request->except('_token');
+        Dosen::create($this->validateData($request));
 
-        Dosen::create($data);
-
-        return redirect()->action([DosenController::class, 'index']);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
-    {
-        return Dosen::find($id);
+        return redirect()->route('dosen.index')->with('success', 'Data dosen berhasil ditambahkan.');
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($id)
+    public function edit(Dosen $dosen)
     {
         return view('dosen.edit', [
-            'dosen' => Dosen::find($id)
+            'dosen' => $dosen,
+            'jurusan' => Jurusan::orderBy('Nama_Jurusan')->get(),
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, Dosen $dosen)
     {
-        $data = $request->except('_token', 'id', '_method');
+        $dosen->update($this->validateData($request, $dosen));
 
-        Dosen::find($id)->update($data);
-
-        return redirect()->action([DosenController::class, 'index']);
+        return redirect()->route('dosen.index')->with('success', 'Data dosen berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id)
+    public function destroy(Dosen $dosen)
     {
-        Dosen::find($id)->delete();
+        if ($dosen->kelas()->exists()) {
+            return back()->with('error', 'Dosen masih terhubung dengan kelas aktif.');
+        }
 
-        return redirect()->action([DosenController::class, 'index']);
-    }    
+        $dosen->delete();
+
+        return redirect()->route('dosen.index')->with('success', 'Data dosen berhasil dihapus.');
+    }
+
+    private function validateData(Request $request, ?Dosen $dosen = null): array
+    {
+        return $request->validate([
+            'Fullname' => 'required|string|max:255',
+            'NIP' => ['required', 'string', 'max:50', Rule::unique('table_dosen', 'NIP')->ignore($dosen)],
+            'NIDN' => ['required', 'string', 'max:50', Rule::unique('table_dosen', 'NIDN')->ignore($dosen)],
+            'Pendidikan_Terakhir' => 'required|string|max:100',
+            'Jurusan_id' => 'required|exists:table_jurusan,id',
+            'Tempat_Lahir' => 'required|string|max:100',
+            'Tanggal_Lahir' => 'required|date|before:today',
+            'Alamat' => 'required|string|max:1000',
+        ]);
+    }
 }

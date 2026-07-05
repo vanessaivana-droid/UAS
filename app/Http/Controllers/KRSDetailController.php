@@ -2,64 +2,57 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\KRS;
 use App\Models\KRSDetail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class KRSDetailController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function update(Request $request, KRS $krs, KRSDetail $detail)
     {
-        //
-    }
+        abort_unless($detail->krs_id === $krs->id, 404);
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        $data = $request->validate([
+            'status' => 'required|in:pending,approved,declined',
+        ]);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        DB::transaction(function () use ($detail, $data, $krs) {
+            $detail = KRSDetail::with('kelas')->lockForUpdate()->findOrFail($detail->id);
+            $oldStatus = $detail->status;
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(KRSDetail $kRSDetail)
-    {
-        //
-    }
+            if ($oldStatus !== 'declined' && $data['status'] === 'declined') {
+                $detail->kelas()
+                    ->where('jumlah_mahasiswa', '>', 0)
+                    ->decrement('jumlah_mahasiswa');
+            }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(KRSDetail $kRSDetail)
-    {
-        //
-    }
+            if ($oldStatus === 'declined' && $data['status'] !== 'declined') {
+                $kelas = $detail->kelas()->lockForUpdate()->firstOrFail();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, KRSDetail $kRSDetail)
-    {
-        //
-    }
+                if ($kelas->jumlah_mahasiswa >= $kelas->jumlah_max) {
+                    throw ValidationException::withMessages([
+                        'status' => "Kelas {$kelas->kode_kelas} sudah penuh.",
+                    ]);
+                }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(KRSDetail $kRSDetail)
-    {
-        //
+                $kelas->increment('jumlah_mahasiswa');
+            }
+
+            $detail->update($data);
+
+            $statuses = $krs->details()->pluck('status');
+            $status = match (true) {
+                $statuses->every(fn (string $item) => $item === 'approved') => 'approved',
+                $statuses->every(fn (string $item) => $item === 'declined') => 'declined',
+                $statuses->every(fn (string $item) => $item === 'pending') => 'pending',
+                default => 'partial',
+            };
+
+            $krs->update(['status' => $status]);
+        });
+
+        return back()->with('success', 'Status mata kuliah pada KRS berhasil diperbarui.');
     }
 }

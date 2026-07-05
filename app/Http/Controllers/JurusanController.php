@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Jurusan;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class JurusanController extends Controller
 {
@@ -13,7 +14,7 @@ class JurusanController extends Controller
     public function index()
     {
         return view('jurusan.index', [
-            'jurusan' => Jurusan::all()
+            'jurusan' => Jurusan::latest()->get(),
         ]);
     }
 
@@ -22,7 +23,7 @@ class JurusanController extends Controller
      */
     public function create()
     {
-        return view('jurusan.create', []);
+        return view('jurusan.create');
     }
 
     /**
@@ -30,50 +31,55 @@ class JurusanController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $request->except('_token');
+        Jurusan::create($this->validateData($request));
 
-        Jurusan::create($data);
-
-        return redirect()->action([JurusanController::class, 'index']);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
-    {
-        return Jurusan::find($id);
+        return redirect()->route('jurusan.index')->with('success', 'Data jurusan berhasil ditambahkan.');
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($id)
+    public function edit(Jurusan $jurusan)
     {
         return view('jurusan.edit', [
-            'jurusan' => Jurusan::find($id)
+            'jurusan' => $jurusan,
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, Jurusan $jurusan)
     {
-        $data = $request->except('_token', 'id', '_method');
+        $jurusan->update($this->validateData($request, $jurusan));
 
-        Jurusan::find($id)->update($data);
-
-        return redirect()->action([JurusanController::class, 'index']);
+        return redirect()->route('jurusan.index')->with('success', 'Data jurusan berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id)
+    public function destroy(Jurusan $jurusan)
     {
-        Jurusan::find($id)->delete();
+        if ($jurusan->dosen()->exists() || $jurusan->mataKuliah()->exists()) {
+            return back()->with('error', 'Jurusan masih digunakan oleh dosen atau mata kuliah.');
+        }
 
-        return redirect()->action([JurusanController::class, 'index']);
-    }    
+        $jurusan->delete();
+
+        return redirect()->route('jurusan.index')->with('success', 'Data jurusan berhasil dihapus.');
+    }
+
+    private function validateData(Request $request, ?Jurusan $jurusan = null): array
+    {
+        return $request->validate([
+            'Kode_Jurusan' => [
+                'required',
+                'string',
+                'max:30',
+                Rule::unique('table_jurusan', 'Kode_Jurusan')->ignore($jurusan),
+            ],
+            'Nama_Jurusan' => 'required|string|max:255',
+        ]);
+    }
 }

@@ -1,48 +1,65 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Create Matakuliah</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  </head>
-  <body>
-    <form action="{{ action([App\Http\Controllers\MataKuliahController::class, 'store']) }}"  method="post">
-        @csrf
-        <table class="table table-dark table-striped-columns">
-            <tr>
-                <td>Jurusan</td>
-                <td>:</td>
-                <td><input type="text" name="Jurusan_Id" class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Kode Mata Kuliah</td>
-                <td>:</td>
-                <td><input type="text" name="Kode_Mata_Kuliah" class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Nama Mata Kuliah</td>
-                <td>:</td>
-                <td><input type="text" name="Nama_Mata_Kuliah" class="form-control"></td>
-            </tr>
-            <tr>
-                <td>SKS</td>
-                <td>:</td>
-                <td><input type="text" name="SKS" class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Dosen Pengampu</td>
-                <td>:</td>
-                <td><input type="text" name="Dosen_Id" class="form-control"></td>
-            </tr>
-            <tr>
-                <td colspan="3">
-                    <input type="submit" value="Add" class="form-control"><br>
-                    <input type="reset" value="Clear" class="form-control">
-                </td>
-            </tr>
-        </table>
-    </form>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-  </body>
-</html>
+@extends('layout')
+
+@section('title', 'Tambah Mata Kuliah')
+
+@section('content')
+    <div class="form-page">
+        <div class="page-header mb-4">
+            <div>
+                <span class="eyebrow">Akademik</span>
+                <h1 class="h3 mb-1">Tambah Mata Kuliah</h1>
+                <p class="text-muted mb-0">Tambahkan mata kuliah dan dosen pengampu.</p>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form action="{{ route('matakuliah.store') }}" method="POST">
+                    @csrf
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="Jurusan_Id">Jurusan</label>
+                            <select class="form-select" id="Jurusan_Id" name="Jurusan_Id" required>
+                                <option value="">Pilih jurusan</option>
+                                @foreach ($jurusan as $item)
+                                    <option value="{{ $item->id }}" @selected(old('Jurusan_Id') == $item->id)>
+                                        {{ $item->Kode_Jurusan }} - {{ $item->Nama_Jurusan }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Dosen_Id">Dosen Pengampu</label>
+                            <select class="form-select" id="Dosen_Id" name="Dosen_Id" required>
+                                <option value="">Pilih dosen</option>
+                                @foreach ($dosen as $item)
+                                    <option value="{{ $item->id }}" @selected(old('Dosen_Id') == $item->id)>
+                                        {{ $item->Fullname }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="Kode_Mata_Kuliah">Kode Mata Kuliah</label>
+                            <input class="form-control" id="Kode_Mata_Kuliah" name="Kode_Mata_Kuliah"
+                                value="{{ old('Kode_Mata_Kuliah') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Nama_Mata_Kuliah">Nama Mata Kuliah</label>
+                            <input class="form-control" id="Nama_Mata_Kuliah" name="Nama_Mata_Kuliah"
+                                value="{{ old('Nama_Mata_Kuliah') }}" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="SKS">SKS</label>
+                            <input class="form-control" id="SKS" type="number" name="SKS"
+                                value="{{ old('SKS') }}" min="1" max="12" required>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="btn btn-primary" type="submit">Simpan</button>
+                        <a class="btn btn-secondary" href="{{ route('matakuliah.index') }}">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection

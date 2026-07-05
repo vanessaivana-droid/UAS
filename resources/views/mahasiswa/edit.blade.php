@@ -1,55 +1,58 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Edit Mahasiswa</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  </head>
-  <body>
-    <form action="{{ action([App\Http\Controllers\MahasiswaController::class, 'update'], $mahasiswa->id)}}"  method="post">
-        @csrf
-        <input type="hidden" name="id" value="{{$mahasiswa->id}}">
-        <input type="hidden" name="_method" value="PUT">
-        <table class="table table-success table-striped-columns">
-            <tr>
-                <td>Nama Lengkap</td>
-                <td>:</td>
-                <td><input type="text" name="Fullname" value="{{$mahasiswa->Fullname}}"class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Nomor Induk Mahasiswa</td>
-                <td>:</td>
-                <td><input type="text" name="NIM" value="{{$mahasiswa->NIM}}"class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Nomor Induk Siswa Nasional</td>
-                <td>:</td>
-                <td><input type="text" name="NIDN" value="{{$mahasiswa->NIDN}}"class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Tempat Lahir</td>
-                <td>:</td>
-                <td><input type="text" name="Tempat_Lahir" value="{{$mahasiswa->Tempat_Lahir}}"class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Tanggal Lahir</td>
-                <td>:</td>
-                <td><input type="text" name="Tanggal_Lahir" value="{{$mahasiswa->Tanggal_Lahir}}"class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Alamat</td>
-                <td>:</td>
-                <td><textarea name="Alamat">{{$mahasiswa->Alamat}}</textareaclass="form-control"></td>
-            </tr>
-            <tr>
-                <td colspan="3">
-                    <input type="submit" value="Update" class="form-control"><br>
-                    <input type="reset" value="Clear" class="form-control">
-                </td>
-            </tr>
-        </table>
-    </form>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-  </body>
-</html>
+@extends('layout')
+
+@section('title', 'Edit Mahasiswa')
+
+@section('content')
+    <div class="form-page">
+        <div class="page-header mb-4">
+            <div>
+                <span class="eyebrow">Data Master</span>
+                <h1 class="h3 mb-1">Edit Mahasiswa</h1>
+                <p class="text-muted mb-0">Perbarui data {{ $mahasiswa->Fullname }}.</p>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form action="{{ route('mahasiswa.update', $mahasiswa) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="Fullname">Nama Lengkap</label>
+                            <input class="form-control" id="Fullname" name="Fullname"
+                                value="{{ old('Fullname', $mahasiswa->Fullname) }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="NIM">NIM</label>
+                            <input class="form-control" id="NIM" name="NIM"
+                                value="{{ old('NIM', $mahasiswa->NIM) }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="NIDN">NISN</label>
+                            <input class="form-control" id="NIDN" name="NIDN"
+                                value="{{ old('NIDN', $mahasiswa->NIDN) }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Tempat_Lahir">Tempat Lahir</label>
+                            <input class="form-control" id="Tempat_Lahir" name="Tempat_Lahir"
+                                value="{{ old('Tempat_Lahir', $mahasiswa->Tempat_Lahir) }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Tanggal_Lahir">Tanggal Lahir</label>
+                            <input class="form-control" id="Tanggal_Lahir" type="date" name="Tanggal_Lahir"
+                                value="{{ old('Tanggal_Lahir', $mahasiswa->Tanggal_Lahir?->format('Y-m-d')) }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="Alamat">Alamat</label>
+                            <textarea class="form-control" id="Alamat" name="Alamat" rows="3" required>{{ old('Alamat', $mahasiswa->Alamat) }}</textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+                        <a class="btn btn-secondary" href="{{ route('mahasiswa.index') }}">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection

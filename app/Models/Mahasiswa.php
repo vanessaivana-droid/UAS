@@ -14,6 +14,15 @@ class Mahasiswa extends Model
         'NIDN',
         'Tempat_Lahir',
         'Tanggal_Lahir',
-        'Alamat'
+        'Alamat',
     ];
+
+    protected $casts = [
+        'Tanggal_Lahir' => 'date',
+    ];
+
+    public function krs()
+    {
+        return $this->hasMany(KRS::class, 'kode_mahasiswa');
+    }
 }

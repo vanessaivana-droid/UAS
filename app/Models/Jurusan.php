@@ -10,6 +10,16 @@ class Jurusan extends Model
 
     protected $fillable = [
         'Kode_Jurusan',
-        'Nama_Jurusan'
+        'Nama_Jurusan',
     ];
+
+    public function dosen()
+    {
+        return $this->hasMany(Dosen::class, 'Jurusan_id');
+    }
+
+    public function mataKuliah()
+    {
+        return $this->hasMany(MataKuliah::class, 'Jurusan_Id');
+    }
 }

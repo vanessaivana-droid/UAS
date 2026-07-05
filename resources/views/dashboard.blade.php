@@ -1,49 +1,102 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ITBSS</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  </head>
-  <body>
-    <nav class="navbar navbar-expand-lg bg-body-tertiary">
-      <div class="container-fluid">
-        <img src="https://112005.sgp1.vultrobjects.com/sikad/gambar/Logo.gA1qr7iMLX.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=YGIP9T9E1N7J9K1U7NIC%2F20260514%2Fsgp1%2Fs3%2Faws4_request&X-Amz-Date=20260514T203745Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=97c43795bdcaa209764f375d74ba8e93da28661f2c79cdeba4bb0f4b9ea321f6" style="width:40px; height:40px;">
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="{{route('dashboard')}}">Home</a>
-            </li>
-            <!-- <li class="nav-item">
-              <a class="nav-link" href="#">Link</a>
-            </li> -->
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                Menu
-              </a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="{{ action([App\Http\Controllers\DosenController::class, 'index']) }}">Dosen</a></li>
-                <li><a class="dropdown-item" href="{{ action([App\Http\Controllers\MahasiswaController::class, 'index']) }}">Mahasiswa</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="{{ action([App\Http\Controllers\JurusanController::class, 'index']) }}">Jurusan</a></li>
-                <li><a class="dropdown-item" href="{{ action([App\Http\Controllers\MataKuliahController::class, 'index']) }}">Mata Kuliah</a></li>
-              </ul>
-            </li>
-            <!-- <li class="nav-item">
-              <a class="nav-link disabled" aria-disabled="true">Disabled</a>
-            </li> -->
-          </ul>
-          <!-- <form class="d-flex" role="search">
-            <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-            <button class="btn btn-outline-success" type="submit">Search</button>
-          </form> -->
+@extends('layout')
+
+@section('title', 'Dashboard')
+
+@section('content')
+    <div class="page-header mb-4">
+        <div>
+            <span class="eyebrow">Portal Akademik</span>
+            <h1 class="h3 mb-2">Selamat datang, {{ auth()->user()->name }}</h1>
+            <p class="text-muted mb-0">
+                @if (auth()->user()->role === 'dosen')
+                    Ringkasan data akademik dan pengajuan KRS terbaru.
+                @else
+                    Ringkasan personal KRS dan beban studi Anda.
+                @endif
+            </p>
         </div>
-      </div>
-    </nav>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-  </body>
-</html>
+        <span class="badge role-badge text-capitalize">{{ auth()->user()->role }}</span>
+    </div>
+
+    @if (auth()->user()->role === 'mahasiswa' && ! $mahasiswaProfile)
+        <div class="alert alert-info auto-dismiss-alert border-0 shadow-sm mb-4">
+            Profil mahasiswa belum tertaut. Pastikan nama akun sama dengan nama lengkap pada data mahasiswa
+            agar statistik personal dan KRS dapat ditampilkan.
+        </div>
+    @endif
+
+    <div class="card dashboard-overview shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+                <div>
+                    <h2 class="h5 mb-1">Ringkasan</h2>
+                    <p class="text-muted small mb-0">
+                        Informasi utama yang paling sering dibutuhkan pada portal akademik.
+                    </p>
+                </div>
+                <div class="dashboard-actions">
+                    @if (auth()->user()->role === 'dosen')
+                        <a class="btn btn-outline-primary btn-sm" href="{{ route('krs.index') }}">Kelola KRS</a>
+                        <a class="btn btn-primary btn-sm" href="{{ route('kelas.index') }}">Kelola Kelas</a>
+                    @else
+                        <a class="btn btn-primary btn-sm" href="{{ route('krs.mine') }}">Lihat KRS Saya</a>
+                    @endif
+                </div>
+            </div>
+
+            <div class="dashboard-metrics">
+                @foreach ($stats as $stat)
+                    <div class="metric-item">
+                        <span class="metric-label">{{ $stat['label'] }}</span>
+                        <strong class="metric-value">{{ $stat['value'] }}</strong>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 py-3">
+            <div>
+                <h2 class="h5 mb-1">Aktivitas KRS Terbaru</h2>
+                <p class="text-muted small mb-0">Ringkasan pengajuan KRS terbaru.</p>
+            </div>
+            <a class="btn btn-sm btn-outline-primary"
+                href="{{ auth()->user()->role === 'dosen' ? route('krs.index') : route('krs.mine') }}">
+                Lihat KRS
+            </a>
+        </div>
+        <div class="card-body p-0">
+            @if ($recentKrs->isEmpty())
+                <div class="empty-state">Data belum tersedia</div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                @if (auth()->user()->role === 'dosen')
+                                    <th>Mahasiswa</th>
+                                @endif
+                                <th>Periode</th>
+                                <th>Total SKS</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($recentKrs as $item)
+                                <tr>
+                                    @if (auth()->user()->role === 'dosen')
+                                        <td>{{ $item->mahasiswa?->Fullname ?? '-' }}</td>
+                                    @endif
+                                    <td>{{ $item->tahun_ajaran }} - {{ ucfirst($item->semester) }}</td>
+                                    <td>{{ $item->total_sks }} SKS</td>
+                                    <td><span class="badge status-{{ $item->status }}">{{ ucfirst($item->status) }}</span></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </div>
+@endsection

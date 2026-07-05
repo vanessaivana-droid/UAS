@@ -1,88 +1,59 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mahasiswa</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  </head>
-  <body>
-    <nav class="navbar navbar-expand-lg bg-body-tertiary">
-      <div class="container-fluid">
-        <img src="https://112005.sgp1.vultrobjects.com/sikad/gambar/Logo.gA1qr7iMLX.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=YGIP9T9E1N7J9K1U7NIC%2F20260514%2Fsgp1%2Fs3%2Faws4_request&X-Amz-Date=20260514T203745Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=97c43795bdcaa209764f375d74ba8e93da28661f2c79cdeba4bb0f4b9ea321f6" style="width:40px; height:40px;">
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-              <a class="nav-link" aria-current="page" href="{{route('dashboard')}}">Home</a>
-            </li>
-            <!-- <li class="nav-item">
-              <a class="nav-link" href="#">Link</a>
-            </li> -->
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                Menu
-              </a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="{{ action([App\Http\Controllers\DosenController::class, 'index']) }}">Dosen</a></li>
-                <li><a class="dropdown-item active" href="{{ action([App\Http\Controllers\MahasiswaController::class, 'index']) }}">Mahasiswa</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="{{ action([App\Http\Controllers\JurusanController::class, 'index']) }}">Jurusan</a></li>
-                <li><a class="dropdown-item" href="{{ action([App\Http\Controllers\MataKuliahController::class, 'index']) }}">Mata Kuliah</a></li>
-              </ul>
-            </li>
-            <!-- <li class="nav-item">
-              <a class="nav-link disabled" aria-disabled="true">Disabled</a>
-            </li> -->
-          </ul>
-          <!-- <form class="d-flex" role="search">
-            <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-            <button class="btn btn-outline-success" type="submit">Search</button>
-          </form> -->
+@extends('layout')
+
+@section('title', 'Mahasiswa')
+
+@section('content')
+    <div class="page-header mb-4">
+        <div>
+            <span class="eyebrow">Data Master</span>
+            <h1 class="h3 mb-1">Mahasiswa</h1>
+            <p class="text-muted mb-0">Kelola identitas mahasiswa yang terdaftar.</p>
         </div>
-      </div>
-    </nav>
-    <a href={{ action([App\Http\Controllers\MahasiswaController::class, 'create'])}}>
-        <input type="button" value="Create">
-    </a>
-    <table class="table table-striped">
-        <thead>
-            <th>No</th>
-            <th>Nama Lengkap</th>
-            <th>NIM</th>
-            <th>NISN</th>
-            <th>Tempat Lahir</th>
-            <th>Tanggal Lahir</th>
-            <th>Alamat</th>
-            <th>Tanggal Dibuat</th>
-            <th>Aksi</th>
-        </thead>
-        @foreach ($mahasiswa as $m)
-        <tr>
-            <td>{{$m->id}}</td>
-            <td>{{$m->Fullname}}</td>
-            <td>{{$m->NIM}}</td>
-            <td>{{$m->NIDN}}</td>
-            <td>{{$m->Tempat_Lahir}}</td>
-            <td>{{$m->Tanggal_Lahir}}</td>
-            <td>{{$m->Alamat}}</td>
-            <td>{{$m->created_at}}</td>
-            <td>
-                <a href={{ action([App\Http\Controllers\MahasiswaController::class, 'edit'], $m->id)}}>
-                    <input type="button" value="Edit">
-                </a>
-                <form action="{{ action([App\Http\Controllers\MahasiswaController::class, 'destroy'], $m->id)}}"  method="post">
-                    @csrf
-                    <input type="hidden" name="id" value="{{$m->id}}">
-                    <input type="hidden" name="_method" value="DELETE">
-                    <input type="submit" value="Delete">
-                </form>
-            </td>
-        </tr>
-        @endforeach
-    </table>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-  </body>
-</html>
+        <a class="btn btn-primary" href="{{ route('mahasiswa.create') }}">Tambah Mahasiswa</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if ($mahasiswa->isEmpty())
+                <div class="empty-state">Data belum tersedia</div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>NIM / NISN</th>
+                                <th>Tempat, Tanggal Lahir</th>
+                                <th>Alamat</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($mahasiswa as $item)
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td class="fw-semibold">{{ $item->Fullname }}</td>
+                                    <td>{{ $item->NIM }}<br><small class="text-muted">{{ $item->NIDN }}</small></td>
+                                    <td>{{ $item->Tempat_Lahir }}, {{ $item->Tanggal_Lahir?->format('d M Y') ?? '-' }}</td>
+                                    <td>{{ Str::limit($item->Alamat, 55) }}</td>
+                                    <td>
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a class="btn btn-sm btn-warning" href="{{ route('mahasiswa.edit', $item) }}">Edit</a>
+                                            <form action="{{ route('mahasiswa.destroy', $item) }}" method="POST"
+                                                data-confirm="Hapus data mahasiswa ini beserta KRS terkait?">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </div>
+@endsection

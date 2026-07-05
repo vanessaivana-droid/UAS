@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kelas;
 use App\Models\Mahasiswa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class MahasiswaController extends Controller
 {
@@ -13,7 +16,7 @@ class MahasiswaController extends Controller
     public function index()
     {
         return view('mahasiswa.index', [
-            'mahasiswa' => Mahasiswa::all()
+            'mahasiswa' => Mahasiswa::latest()->get(),
         ]);
     }
 
@@ -22,7 +25,7 @@ class MahasiswaController extends Controller
      */
     public function create()
     {
-        return view('mahasiswa.create', []);
+        return view('mahasiswa.create');
     }
 
     /**
@@ -30,50 +33,67 @@ class MahasiswaController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $request->except('_token');
+        Mahasiswa::create($this->validateData($request));
 
-        Mahasiswa::create($data);
-
-        return redirect()->action([MahasiswaController::class, 'index']);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
-    {
-        return Mahasiswa::find($id);
+        return redirect()->route('mahasiswa.index')->with('success', 'Data mahasiswa berhasil ditambahkan.');
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($id)
+    public function edit(Mahasiswa $mahasiswa)
     {
         return view('mahasiswa.edit', [
-            'mahasiswa' => Mahasiswa::find($id)
+            'mahasiswa' => $mahasiswa,
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, Mahasiswa $mahasiswa)
     {
-        $data = $request->except('_token', 'id', '_method');
+        $mahasiswa->update($this->validateData($request, $mahasiswa));
 
-        Mahasiswa::find($id)->update($data);
-
-        return redirect()->action([MahasiswaController::class, 'index']);
+        return redirect()->route('mahasiswa.index')->with('success', 'Data mahasiswa berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id)
+    public function destroy(Mahasiswa $mahasiswa)
     {
-        Mahasiswa::find($id)->delete();
+        DB::transaction(function () use ($mahasiswa) {
+            $activeClassIds = $mahasiswa->krs()
+                ->with('details')
+                ->get()
+                ->flatMap(fn ($krs) => $krs->details->where('status', '!=', 'declined')->pluck('kelas_id'));
 
-        return redirect()->action([MahasiswaController::class, 'index']);
-    }    
+            foreach ($activeClassIds->countBy() as $kelasId => $count) {
+                $kelas = Kelas::lockForUpdate()->find($kelasId);
+
+                if ($kelas) {
+                    $kelas->update([
+                        'jumlah_mahasiswa' => max(0, $kelas->jumlah_mahasiswa - $count),
+                    ]);
+                }
+            }
+
+            $mahasiswa->delete();
+        });
+
+        return redirect()->route('mahasiswa.index')->with('success', 'Data mahasiswa berhasil dihapus.');
+    }
+
+    private function validateData(Request $request, ?Mahasiswa $mahasiswa = null): array
+    {
+        return $request->validate([
+            'Fullname' => 'required|string|max:255',
+            'NIM' => ['required', 'string', 'max:50', Rule::unique('table_mahasiswa', 'NIM')->ignore($mahasiswa)],
+            'NIDN' => ['required', 'string', 'max:50', Rule::unique('table_mahasiswa', 'NIDN')->ignore($mahasiswa)],
+            'Tempat_Lahir' => 'required|string|max:100',
+            'Tanggal_Lahir' => 'required|date|before:today',
+            'Alamat' => 'required|string|max:1000',
+        ]);
+    }
 }

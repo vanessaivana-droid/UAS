@@ -1,92 +1,104 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Create Kelas</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  </head>
-  <body>
-    <form action="{{ action([App\Http\Controllers\DosenController::class, 'store']) }}"  method="post">
-        @csrf
-        <table class="table table-light table-striped">
-            <tr>
-                <td>Kode Kelas</td>
-                <td>:</td>
-                <td><input type="text" name="kode_kelas" class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Mata Kuliah</td>
-                <td>:</td>
-                <td><select name="kode_mata_kuliah" class="form-control">
-                    <option value="">-- Pilih Mata Kuliah --</option>
-                    @foreach ($mataKuliah as $mk)
-                        <option value="{{ $mk->id }}">{{ $mk->Nama_Mata_Kuliah }}</option>
-                    @endforeach
-                </select></td>
-            </tr>
-            <tr>
-                <td>Dosen Pengajar</td>
-                <td>:</td>
-                <td><select name="kode_dosen" class="form-control">
-                    <option value="">-- Pilih Dosen --</option>
-                    @foreach ($dosen as $d)
-                        <option value="{{ $d->id }}">{{ $d->Fullname }}</option>
-                    @endforeach
-                </select></td>
-            </tr>
-            <tr>
-                <td>Hari</td>
-                <td>:</td>
-                <td><select name="hari" class="form-control">
-                    <option value="">-- Pilih Hari --</option>
-                    @foreach ($hari as $h)
-                        <option value="{{ $h }}">{{ $h }}</option>
-                    @endforeach
-                </select></td>
-            </tr>
-            <tr>
-                <td>Jam</td>
-                <td>:</td>
-                <td><select name="jam" class="form-control">
-                    <option value="">-- Pilih Jam --</option>
-                    @foreach ($jam as $j)
-                        <option value="{{ $j }}">{{ $j }}</option>
-                    @endforeach
-                </select></td>
-            </tr>
-            <tr>
-                <td>Tahun Ajaran</td>
-                <td>:</td>
-                <td><input type="text" name="tahun_ajaran" class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Semester</td>
-                <td>:</td>
-                <td><select name="semester" class="form-control">
-                    <option value="">-- Pilih Semester --</option>
-                    <option value="ganjil">Ganjil</option>
-                    <option value="genap">Genap</option>
-                </select></td>
-            </tr>
-            <tr>
-                <td>Ruangan</td>
-                <td>:</td>
-                <td><input type="text" name="ruang_kelas" class="form-control"></td>
-            </tr>
-            <tr>
-                <td>Jumlah Mahasiswa</td>
-                <td>:</td>
-                <td><input type="number" name="jumlah_max" class="form-control"></td>
-            </tr>
-            <tr>
-                <td colspan="3">
-                    <input type="submit" value="Add" class="form-control"><br>
-                    <input type="reset" value="Clear" class="form-control">
-                </td>
-            </tr>
-        </table>
-    </form>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-  </body>
-</html>
+@extends('layout')
+
+@section('title', 'Tambah Kelas')
+
+@section('content')
+    <div class="form-page">
+        <div class="page-header mb-4">
+            <div>
+                <span class="eyebrow">Akademik</span>
+                <h1 class="h3 mb-1">Tambah Kelas</h1>
+                <p class="text-muted mb-0">Atur mata kuliah, dosen, jadwal, dan kapasitas kelas.</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form action="{{ route('kelas.store') }}" method="POST">
+                    @csrf
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="kode_kelas">Kode Kelas</label>
+                            <input class="form-control" id="kode_kelas" name="kode_kelas"
+                                value="{{ old('kode_kelas') }}" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="kode_mata_kuliah">Mata Kuliah</label>
+                            <select class="form-select" id="kode_mata_kuliah" name="kode_mata_kuliah" required>
+                                <option value="">Pilih mata kuliah</option>
+                                @foreach ($mataKuliah as $item)
+                                    <option value="{{ $item->id }}" @selected(old('kode_mata_kuliah') == $item->id)>
+                                        {{ $item->Kode_Mata_Kuliah }} - {{ $item->Nama_Mata_Kuliah }} ({{ $item->SKS }} SKS)
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="kode_dosen">Dosen Pengajar</label>
+                            <select class="form-select" id="kode_dosen" name="kode_dosen" required>
+                                <option value="">Pilih dosen</option>
+                                @foreach ($dosen as $item)
+                                    <option value="{{ $item->id }}" @selected(old('kode_dosen') == $item->id)>
+                                        {{ $item->Fullname }} - {{ $item->NIDN }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="hari">Hari</label>
+                            <select class="form-select" id="hari" name="hari" required>
+                                <option value="">Pilih hari</option>
+                                @foreach ($hari as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('hari') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="jam">Jam</label>
+                            <select class="form-select" id="jam" name="jam" required>
+                                <option value="">Pilih jam</option>
+                                @foreach ($jam as $item)
+                                    <option value="{{ $item }}" @selected(old('jam') === $item)>{{ $item }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="tahun_ajaran">Tahun Ajaran</label>
+                            <input class="form-control" id="tahun_ajaran" name="tahun_ajaran"
+                                value="{{ old('tahun_ajaran') }}" placeholder="2026/2027" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="ruang_kelas">Ruang Kelas</label>
+                            <input class="form-control" id="ruang_kelas" name="ruang_kelas"
+                                value="{{ old('ruang_kelas') }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="jumlah_max">Kapasitas Maksimum</label>
+                            <input class="form-control" id="jumlah_max" type="number" name="jumlah_max"
+                                value="{{ old('jumlah_max') }}" min="1" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label d-block">Semester</label>
+                            <div class="d-flex gap-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" id="semester_ganjil" type="radio" name="semester"
+                                        value="ganjil" @checked(old('semester', 'ganjil') === 'ganjil') required>
+                                    <label class="form-check-label" for="semester_ganjil">Ganjil</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" id="semester_genap" type="radio" name="semester"
+                                        value="genap" @checked(old('semester') === 'genap') required>
+                                    <label class="form-check-label" for="semester_genap">Genap</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="btn btn-primary" type="submit">Simpan</button>
+                        <a class="btn btn-secondary" href="{{ route('kelas.index') }}">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
